@@ -1,0 +1,212 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "irrigation.h"
+
+void gestiondesparcellesetchamps(Parcelle **parcelles, Capteur **capteurs);
+void gestiondescapteursdhumidite(Capteur **capteurs, Parcelle *parcelles);
+void Relevesetsimulationdirrigation(void);
+void Statistiquesethistorique(void);
+
+int main(void)
+{
+    Parcelle *parcelles = NULL;
+    Capteur *capteurs = NULL;
+    int choix;
+
+    do
+    {
+        printf(BLEU "\n===== MENU PRINCIPAL - IRRIGATION INTELLIGENTE =====\n" RESET);
+        printf("1. Gestion des parcelles et champs\n");
+        printf("2. Gestion des capteurs d'humidite\n");
+        printf("3. Releves et simulation d'irrigation\n");
+        printf("4. Statistiques et historique\n");
+        printf("0. Quitter\n");
+
+        printf("\nDonner votre choix : ");
+        scanf("%d", &choix);
+
+        switch (choix)
+        {
+            case 1:
+                gestiondesparcellesetchamps(&parcelles, &capteurs);
+                break;
+
+            case 2:
+                gestiondescapteursdhumidite(&capteurs, parcelles);
+                break;
+
+            case 3:
+                Relevesetsimulationdirrigation();
+                break;
+
+            case 4:
+                Statistiquesethistorique();
+                break;
+
+            case 0:
+                printf(BLEU "Au revoir !\n" RESET);
+                break;
+
+            default:
+                printf(ROUGE "Choix invalide !\n" RESET);
+        }
+    } while (choix != 0);
+
+    return 0;
+}
+
+void gestiondesparcellesetchamps(Parcelle **parcelles, Capteur **capteurs)
+{
+    int choix;
+    do
+    {
+        printf(BLEU "\n===== GESTION DES PARCELLES =====\n" RESET);
+        printf("1. Ajouter une parcelle\n");
+        printf("2. Modifier une parcelle\n");
+        printf("3. Supprimer une parcelle\n");
+        printf("4. Afficher les parcelles\n");
+        printf("0. Retour au menu principal\n");
+
+        printf("Donner votre choix : ");
+        scanf("%d", &choix);
+
+        switch (choix)
+        {
+            case 1:
+                ajouterParcelle(parcelles);
+                break;
+
+            case 2:
+                modifierParcelle(*parcelles);
+                break;
+
+            case 3:
+                supprimerParcelle(parcelles, capteurs);
+                break;
+
+            case 4:
+                afficherParcelles(*parcelles, *capteurs);
+                break;
+
+            case 0:
+                printf("Retour au menu principal...\n");
+                break;
+
+            default:
+                printf(ROUGE "Choix invalide !\n" RESET);
+        }
+    } while (choix != 0);
+}
+
+void gestiondescapteursdhumidite(Capteur **capteurs, Parcelle *parcelles)
+{
+    int choix;
+    do
+    {
+        printf(BLEU "\n===== GESTION DES CAPTEURS =====\n" RESET);
+        printf("1. Ajouter un capteur\n");
+        printf("2. Modifier un capteur\n");
+        printf("3. Supprimer un capteur\n");
+        printf("4. Afficher les capteurs\n");
+        printf("0. Retour au menu principal\n");
+
+        printf("Votre choix : ");
+        scanf("%d", &choix);
+
+        switch (choix)
+        {
+            case 1:
+                ajouterCapteur(capteurs, parcelles);
+                break;
+
+            case 2:
+                modifierCapteur(*capteurs, parcelles);
+                break;
+
+            case 3:
+                supprimerCapteur(capteurs);
+                break;
+
+            case 4:
+                afficherCapteurs(*capteurs);
+                break;
+
+            case 0:
+                printf("Retour au menu principal...\n");
+                break;
+
+            default:
+                printf(ROUGE "Choix invalide !\n" RESET);
+        }
+    } while (choix != 0);
+}
+
+void Relevesetsimulationdirrigation(void)
+{
+    int choix;
+    do
+    {
+        printf(BLEU "\n===== RELEVES ET SIMULATION =====\n" RESET);
+        printf("1. Declencher un releve d'humidite\n");
+        printf("2. Simuler une campagne de releves\n");
+        printf("3. Afficher le dernier etat d'humidite enregistre pour chaque capteur\n");
+        printf("0. Retour au menu principal\n");
+
+        printf("Donner votre choix : ");
+        scanf("%d", &choix);
+
+        switch (choix)
+        {
+            case 1:
+            case 2:
+            case 3:
+                printf(JAUNE "Fonctionnalite non encore implementee.\n" RESET);
+                break;
+
+            case 0:
+                printf("Retour au menu principal...\n");
+                break;
+
+            default:
+                printf(ROUGE "Choix invalide !\n" RESET);
+        }
+    } while (choix != 0);
+}
+
+void Statistiquesethistorique(void)
+{
+    int choix;
+    do
+    {
+        printf(BLEU "\n===== STATISTIQUES ET HISTORIQUE =====\n" RESET);
+        printf("1. Consulter l'historique des releves sur une periode donnee\n");
+        printf("2. Calculer les statistiques (Moyenne, Min, Max - Global / Capteur / Parcelle)\n");
+        printf("3. Afficher les parcelles prioritaires\n");
+        printf("4. Trier les releves\n");
+        printf("5. Rechercher un capteur par ID\n");
+        printf("6. Rechercher un capteur par coordonnees\n");
+        printf("0. Retour au menu principal\n");
+
+        printf("Donner votre choix : ");
+        scanf("%d", &choix);
+
+        switch (choix)
+        {
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+                printf(JAUNE "Fonctionnalite non encore implementee.\n" RESET);
+                break;
+
+            case 0:
+                printf("Retour au menu principal...\n");
+                break;
+
+            default:
+                printf(ROUGE "Choix invalide !\n" RESET);
+        }
+    } while (choix != 0);
+}
