@@ -1,21 +1,34 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include "irrigation.h"
 
 void gestiondesparcellesetchamps(Parcelle **parcelles, Capteur **capteurs);
 void gestiondescapteursdhumidite(Capteur **capteurs, Parcelle *parcelles);
-void Relevesetsimulationdirrigation(void);
-void Statistiquesethistorique(void);
+void Relevesetsimulationdirrigation(Capteur *capteurs, Parcelle *parcelles, Historique **releves);
+void Statistiquesethistorique(Parcelle *parcelles, Capteur *capteurs, Historique **releves);
 
 int main(void)
 {
     Parcelle *parcelles = NULL;
     Capteur *capteurs = NULL;
+    Historique *releves = NULL;
     int choix;
+
+    srand((unsigned int)time(NULL));
+
+    chargerDonnees(&parcelles, &capteurs, &releves);
 
     do
     {
+        time_t secondes;
+        time(&secondes);
+        struct tm instant = *localtime(&secondes);
+
         printf(BLEU "\n===== MENU PRINCIPAL - IRRIGATION INTELLIGENTE =====\n" RESET);
+        printf("*** %02d/%02d/%04d *** %02d:%02d:%02d ***\n",
+               instant.tm_mday, instant.tm_mon + 1, instant.tm_year + 1900,
+               instant.tm_hour, instant.tm_min, instant.tm_sec);
         printf("1. Gestion des parcelles et champs\n");
         printf("2. Gestion des capteurs d'humidite\n");
         printf("3. Releves et simulation d'irrigation\n");
@@ -36,15 +49,15 @@ int main(void)
                 break;
 
             case 3:
-                Relevesetsimulationdirrigation();
+                Relevesetsimulationdirrigation(capteurs, parcelles, &releves);
                 break;
 
             case 4:
-                Statistiquesethistorique();
+                Statistiquesethistorique(parcelles, capteurs, &releves);
                 break;
 
             case 0:
-                printf(BLEU "Au revoir !\n" RESET);
+                quitter(&parcelles, &capteurs, &releves);
                 break;
 
             default:
@@ -141,7 +154,7 @@ void gestiondescapteursdhumidite(Capteur **capteurs, Parcelle *parcelles)
     } while (choix != 0);
 }
 
-void Relevesetsimulationdirrigation(void)
+void Relevesetsimulationdirrigation(Capteur *capteurs, Parcelle *parcelles, Historique **releves)
 {
     int choix;
     do
@@ -158,9 +171,15 @@ void Relevesetsimulationdirrigation(void)
         switch (choix)
         {
             case 1:
+                declencherReleve(capteurs, parcelles, releves);
+                break;
+
             case 2:
+                simulerCampagne(parcelles, capteurs, releves);
+                break;
+
             case 3:
-                printf(JAUNE "Fonctionnalite non encore implementee.\n" RESET);
+                afficherDernierEtat(capteurs, *releves);
                 break;
 
             case 0:
@@ -173,7 +192,7 @@ void Relevesetsimulationdirrigation(void)
     } while (choix != 0);
 }
 
-void Statistiquesethistorique(void)
+void Statistiquesethistorique(Parcelle *parcelles, Capteur *capteurs, Historique **releves)
 {
     int choix;
     do
@@ -193,13 +212,40 @@ void Statistiquesethistorique(void)
         switch (choix)
         {
             case 1:
-            case 2:
-            case 3:
-            case 4:
-            case 5:
-            case 6:
-                printf(JAUNE "Fonctionnalite non encore implementee.\n" RESET);
+                consulterHistorique(*releves);
                 break;
+
+            case 2:
+                statistiquesAvancees(parcelles, capteurs, *releves);
+                break;
+
+            case 3:
+                afficherParcellesPrioritaires(parcelles, capteurs, *releves);
+                break;
+
+            case 4:
+                trierReleves(releves);
+                break;
+
+            case 5:
+            {
+                int id;
+                printf("Donner l'ID du capteur : ");
+                scanf("%d", &id);
+                rechercherCapteurParID(id, capteurs);
+                break;
+            }
+
+            case 6:
+            {
+                float longitude, latitude;
+                printf("Donner la longitude : ");
+                scanf("%f", &longitude);
+                printf("Donner la latitude : ");
+                scanf("%f", &latitude);
+                rechercherCapteurParCoordonnees(longitude, latitude, capteurs);
+                break;
+            }
 
             case 0:
                 printf("Retour au menu principal...\n");
